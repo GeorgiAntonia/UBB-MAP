@@ -41,7 +41,7 @@ public class Main {
 
             PrietenieService prietenieService = new PrietenieService(utilizatorRepository, prietenieRepository);
             UtilizatorService utilizatorService = new UtilizatorService(utilizatorRepository, prietenieService);
-            new UI(utilizatorService, prietenieService).start();
+            new UI(utilizatorService, prietenieService, factory.getPageSize()).start();
         } catch (RepositoryException e) {
             String message = e.getMessage();
             if (e.getCause() != null && e.getCause().getMessage() != null) {

@@ -12,9 +12,11 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import util.paging.Page;
+import util.paging.Pageable;
 
 /** Repository for persisting users in the PostgreSQL database. */
-public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
+public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator> {
     private final Validator<Utilizator> validator;
     private final String url;
     private final String user;
@@ -77,6 +79,44 @@ public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
             return users;
         } catch (SQLException e) {
             throw new RepositoryException("Could not load users", e);
+        }
+    }
+
+    /**
+     * Finds one page of users ordered by their database IDs.
+     *
+     * @param pageable the requested page
+     * @return the users on the page and the total user count
+     * @throws IllegalArgumentException if {@code pageable} is null or invalid
+     * @throws RepositoryException if the database operation fails
+     */
+    @Override
+    public Page<Utilizator> findAllOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("The pageable cannot be null!");
+        }
+        String countSql = "SELECT COUNT(*) AS total FROM users";
+        String pageSql = "SELECT id, first_name, last_name FROM users ORDER BY id LIMIT ? OFFSET ?";
+        try (Connection connection = openConnection()) {
+            long total;
+            try (PreparedStatement countStatement = connection.prepareStatement(countSql);
+                 ResultSet countResult = countStatement.executeQuery()) {
+                countResult.next();
+                total = countResult.getLong("total");
+            }
+            List<Utilizator> users = new ArrayList<>();
+            try (PreparedStatement pageStatement = connection.prepareStatement(pageSql)) {
+                pageStatement.setInt(1, pageable.getPageSize());
+                pageStatement.setInt(2, pageable.getOffset());
+                try (ResultSet result = pageStatement.executeQuery()) {
+                    while (result.next()) {
+                        users.add(readUser(result));
+                    }
+                }
+            }
+            return new Page<>(users, total);
+        } catch (SQLException e) {
+            throw new RepositoryException("Could not page users", e);
         }
     }
 

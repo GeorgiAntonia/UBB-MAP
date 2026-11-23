@@ -8,12 +8,15 @@ import service.PrietenieService;
 import service.UtilizatorService;
 
 import java.util.Scanner;
+import util.paging.Page;
+import util.paging.Pageable;
 
 /** Provides the interactive console interface for social-network operations. */
 public class UI {
     private final UtilizatorService utilizatorService;
     private final PrietenieService prietenieService;
     private final Scanner scanner;
+    private final int pageSize;
 
     /**
      * Creates a console UI for the service.
@@ -23,11 +26,17 @@ public class UI {
      * @throws IllegalArgumentException if either service is {@code null}
      */
     public UI(UtilizatorService utilizatorService, PrietenieService prietenieService) {
+        this(utilizatorService, prietenieService, 5);
+    }
+
+    public UI(UtilizatorService utilizatorService, PrietenieService prietenieService, int pageSize) {
         if (utilizatorService == null || prietenieService == null) {
             throw new IllegalArgumentException("The services cannot be null!");
         }
+        if (pageSize <= 0) throw new IllegalArgumentException("The page size must be positive!");
         this.utilizatorService = utilizatorService;
         this.prietenieService = prietenieService;
+        this.pageSize = pageSize;
         this.scanner = new Scanner(System.in);
     }
 
@@ -49,6 +58,7 @@ public class UI {
             System.out.println("6. Show the most sociable community");
             System.out.println("7. Show all users");
             System.out.println("8. Show all friendships");
+            System.out.println("9. Show friends of a user (paged)");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -79,6 +89,9 @@ public class UI {
                         break;
                     case "8":
                         showPrietenii();
+                        break;
+                    case "9":
+                        showPrieteniPaged();
                         break;
                     case "0":
                         running = false;
@@ -173,10 +186,65 @@ public class UI {
                 .forEach(System.out::println);
     }
 
-    /** Prints every user in the network. */
+    /** Prints users one page at a time. */
     private void showUtilizatori() {
-        System.out.println("Users in the network:");
-        utilizatorService.getAllUtilizatori().forEach(System.out::println);
+        int pageNumber = 0;
+        while (true) {
+            Page<Utilizator> page = utilizatorService.getUtilizatoriOnPage(new Pageable(pageNumber, pageSize));
+            int totalPages = page.getTotalNumberOfPages(pageSize);
+            printPage("Users", page.getElementsOnPage(), pageNumber, totalPages);
+            String command = navigationCommand(pageNumber, totalPages);
+            if (command.equals("Q")) return;
+            if (command.equals("N") && (pageNumber + 1) * pageSize < page.getTotalNumberOfElements()) pageNumber++;
+            if (command.equals("P") && pageNumber > 0) pageNumber--;
+        }
+    }
+
+    /** Prints one user's friends one page at a time. */
+    private void showPrieteniPaged() {
+        long userId = readId("user whose friends to show");
+        if (utilizatorService.findUtilizatorById(userId).isEmpty()) {
+            System.out.println("The user was not found.");
+            return;
+        }
+        int pageNumber = 0;
+        while (true) {
+            Page<Utilizator> page = prietenieService.getPrieteniOnPage(userId, new Pageable(pageNumber, pageSize));
+            int totalPages = page.getTotalNumberOfPages(pageSize);
+            printPage("Friends", page.getElementsOnPage(), pageNumber, totalPages);
+            String command = navigationCommand(pageNumber, totalPages);
+            if (command.equals("Q")) return;
+            if (command.equals("N") && (pageNumber + 1) * pageSize < page.getTotalNumberOfElements()) pageNumber++;
+            if (command.equals("P") && pageNumber > 0) pageNumber--;
+        }
+    }
+
+    private <E> void printPage(String title, Iterable<E> elements, int pageNumber, int totalPages) {
+        System.out.println(title + " - Page " + (pageNumber + 1) + " of " + totalPages);
+        boolean hasElements = false;
+        for (E element : elements) {
+            hasElements = true;
+            System.out.println(element);
+        }
+        if (!hasElements) System.out.println("There are no entries on this page.");
+    }
+
+    private String navigationCommand(int pageNumber, int totalPages) {
+        System.out.print("Navigation (N=next, P=previous, Q=quit): ");
+        String command = scanner.nextLine().trim().toUpperCase();
+        if (!command.equals("N") && !command.equals("P") && !command.equals("Q")) {
+            System.out.println("Invalid navigation command!");
+            return "";
+        }
+        if (command.equals("N") && (totalPages == 0 || pageNumber + 1 >= totalPages)) {
+            System.out.println("This is the last page.");
+            return "";
+        }
+        if (command.equals("P") && pageNumber == 0) {
+            System.out.println("This is the first page.");
+            return "";
+        }
+        return command;
     }
 
     /** Prints every friendship in the network. */

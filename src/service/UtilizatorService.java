@@ -6,6 +6,10 @@ import exceptions.RepositoryException;
 import exceptions.ServiceException;
 import exceptions.ValidationException;
 import repository.Repository;
+import repository.PagingRepository;
+import repository.PrietenieDbRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -95,6 +99,21 @@ public class UtilizatorService {
         }
         prietenieService.delPrieteniiUtilizator(id);
         return utilizatorRepository.delete(id);
+    }
+
+    /**
+     * Returns one page of users for a paging repository.
+     *
+     * @param pageable the requested page
+     * @return the requested page
+     * @throws IllegalArgumentException if {@code pageable} is invalid
+     * @throws UnsupportedOperationException if the configured repository does not support paging
+     */
+    public Page<Utilizator> getUtilizatoriOnPage(Pageable pageable) {
+        if (!(utilizatorRepository instanceof PagingRepository)) {
+            throw new UnsupportedOperationException("Paging is available only for database repositories.");
+        }
+        return ((PagingRepository<Long, Utilizator>) utilizatorRepository).findAllOnPage(pageable);
     }
 
     /**

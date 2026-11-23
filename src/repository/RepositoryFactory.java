@@ -137,6 +137,25 @@ public class RepositoryFactory {
     }
 
     /**
+     * Reads the configured page size.
+     *
+     * @return the positive page size
+     * @throws RepositoryException if the property is missing or invalid
+     */
+    public int getPageSize() {
+        String value = properties.getProperty("page.size");
+        try {
+            int pageSize = Integer.parseInt(value == null ? "" : value.trim());
+            if (pageSize <= 0) {
+                throw new NumberFormatException("Page size must be positive");
+            }
+            return pageSize;
+        } catch (NumberFormatException e) {
+            throw new RepositoryException("Property page.size must be a positive integer", e);
+        }
+    }
+
+    /**
      * Reads and parses the configured persistence strategy.
      *
      * @return the selected repository type

@@ -1,6 +1,7 @@
 package repository;
 
 import domain.Prietenie;
+import domain.Utilizator;
 import domain.Tuple;
 import domain.Validator;
 import exceptions.RepositoryException;
@@ -13,6 +14,8 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import util.paging.Page;
+import util.paging.Pageable;
 
 /** Repository for persisting friendships in the PostgreSQL database. */
 public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prietenie> {
@@ -109,6 +112,54 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
             return null;
         } catch (SQLException e) {
             throw new RepositoryException("Could not save friendship", e);
+        }
+    }
+
+    /**
+     * Finds one page of a user's friends using SQL pagination.
+     *
+     * @param userId the identifier of the user whose friends are requested
+     * @param pageable the requested page
+     * @return the friends on the page and the total friend count
+     * @throws IllegalArgumentException if {@code userId} or {@code pageable} is invalid
+     * @throws RepositoryException if the database operation fails
+     */
+    public Page<Utilizator> findFriendsOnPage(Long userId, Pageable pageable) {
+        if (userId == null) throw new IllegalArgumentException("The user ID cannot be null!");
+        if (pageable == null) throw new IllegalArgumentException("The pageable cannot be null!");
+        String countSql = "SELECT COUNT(*) AS total FROM friendships f " +
+                "WHERE f.id1 = ? OR f.id2 = ?";
+        String pageSql = "SELECT u.id, u.first_name, u.last_name FROM friendships f " +
+                "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END " +
+                "WHERE f.id1 = ? OR f.id2 = ? ORDER BY u.id LIMIT ? OFFSET ?";
+        try (Connection connection = openConnection()) {
+            long total;
+            try (PreparedStatement countStatement = connection.prepareStatement(countSql)) {
+                countStatement.setLong(1, userId);
+                countStatement.setLong(2, userId);
+                try (ResultSet countResult = countStatement.executeQuery()) {
+                    countResult.next();
+                    total = countResult.getLong("total");
+                }
+            }
+            List<Utilizator> friends = new ArrayList<>();
+            try (PreparedStatement pageStatement = connection.prepareStatement(pageSql)) {
+                pageStatement.setLong(1, userId);
+                pageStatement.setLong(2, userId);
+                pageStatement.setLong(3, userId);
+                pageStatement.setInt(4, pageable.getPageSize());
+                pageStatement.setInt(5, pageable.getOffset());
+                try (ResultSet result = pageStatement.executeQuery()) {
+                    while (result.next()) {
+                        Utilizator friend = new Utilizator(result.getString("last_name"), result.getString("first_name"));
+                        friend.setId(result.getLong("id"));
+                        friends.add(friend);
+                    }
+                }
+            }
+            return new Page<>(friends, total);
+        } catch (SQLException e) {
+            throw new RepositoryException("Could not page friends", e);
         }
     }
 

@@ -7,6 +7,9 @@ import exceptions.RepositoryException;
 import exceptions.ServiceException;
 import exceptions.ValidationException;
 import repository.Repository;
+import repository.PrietenieDbRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -124,6 +127,22 @@ public class PrietenieService {
         if (user != null) {
             user.getPrieteni().clear();
         }
+    }
+
+    /**
+     * Returns one page of a user's friends for a database repository.
+     *
+     * @param userId the user's identifier
+     * @param pageable the requested page
+     * @return the requested page
+     * @throws IllegalArgumentException if an argument is invalid
+     * @throws UnsupportedOperationException if the configured repository does not support paging
+     */
+    public Page<Utilizator> getPrieteniOnPage(Long userId, Pageable pageable) {
+        if (!(prietenieRepository instanceof PrietenieDbRepository)) {
+            throw new UnsupportedOperationException("Friend paging is available only for database repositories.");
+        }
+        return ((PrietenieDbRepository) prietenieRepository).findFriendsOnPage(userId, pageable);
     }
 
     /**
