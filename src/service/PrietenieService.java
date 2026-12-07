@@ -10,6 +10,8 @@ import repository.Repository;
 import repository.PrietenieDbRepository;
 import util.paging.Page;
 import util.paging.Pageable;
+import util.observer.EntityChangeEvent;
+import util.observer.Observable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -21,7 +23,7 @@ import java.util.stream.StreamSupport;
 /**
  * Provides operations for managing friendships and friendship communities.
  */
-public class PrietenieService {
+public class PrietenieService extends Observable<EntityChangeEvent<Prietenie>> {
     private final Repository<Long, Utilizator> utilizatorRepository;
     private final Repository<Tuple<Long, Long>, Prietenie> prietenieRepository;
 
@@ -72,6 +74,8 @@ public class PrietenieService {
 
         first.addPrieten(second);
         second.addPrieten(first);
+        notifyObservers(new EntityChangeEvent<>(EntityChangeEvent.Type.ADD,
+                new Prietenie(id1, id2)));
     }
 
     /**
@@ -93,6 +97,7 @@ public class PrietenieService {
                 first.delPrieten(second);
                 second.delPrieten(first);
             }
+            notifyObservers(new EntityChangeEvent<>(EntityChangeEvent.Type.DELETE, deleted));
         }
         return deleted;
     }

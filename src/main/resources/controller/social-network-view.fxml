@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+xmlns:fx="http://javafx.com/fxml"
+fx:controller="controller.SocialNetworkController"
+stylesheets="@style.css"
+styleClass="dark-theme">
+    <top>
+        <HBox spacing="8" styleClass="toolbar">
+            <Button text="Add" onAction="#onAddUser"/>
+            <Button fx:id="editUserButton" text="Edit" onAction="#onEditUser"/>
+            <Button fx:id="deleteUserButton" text="Delete" onAction="#onDeleteUser"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="prevUserButton" text="Previous" onAction="#onPrevUser"/>
+            <Label fx:id="userPageLabel" text="Page 0 of 0"/>
+            <Button fx:id="nextUserButton" text="Next" onAction="#onNextUser"/>
+        </HBox>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.55">
+            <VBox spacing="6">
+                <Label text="Users" styleClass="section-title"/>
+                <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="userIdColumn" text="ID" prefWidth="80"/>
+                        <TableColumn fx:id="lastNameColumn" text="Last name" prefWidth="180"/>
+                        <TableColumn fx:id="firstNameColumn" text="First name" prefWidth="180"/>
+                    </columns>
+                </TableView>
+            </VBox>
+            <VBox spacing="6">
+                <Label text="Friends" styleClass="section-title"/>
+                <TableView fx:id="friendTable" prefHeight="220">
+                    <columns>
+                        <TableColumn fx:id="friendIdColumn" text="ID" prefWidth="80"/>
+                        <TableColumn fx:id="friendLastNameColumn" text="Last name" prefWidth="150"/>
+                        <TableColumn fx:id="friendFirstNameColumn" text="First name" prefWidth="150"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="6">
+                    <Button fx:id="prevFriendButton" text="Previous" onAction="#onPrevFriend"/>
+                    <Label fx:id="friendPageLabel" text="Page 0 of 0"/>
+                    <Button fx:id="nextFriendButton" text="Next" onAction="#onNextFriend"/>
+                </HBox>
+                <Separator/>
+                <Label text="Friend requests" styleClass="section-title"/>
+                <HBox spacing="6">
+                    <Label text="Invite user ID:"/>
+                    <TextField fx:id="inviteToField" prefWidth="90"/>
+                    <Button text="Send" onAction="#onInvite"/>
+                </HBox>
+                <TableView fx:id="requestTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="requestIdColumn" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="fromColumn" text="From" prefWidth="90"/>
+                        <TableColumn fx:id="toColumn" text="To" prefWidth="90"/>
+                        <TableColumn fx:id="statusColumn" text="Status" prefWidth="100"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="6">
+                    <Button fx:id="prevRequestButton" text="Previous" onAction="#onPrevRequest"/>
+                    <Label fx:id="requestPageLabel" text="Page 0 of 0"/>
+                    <Button fx:id="nextRequestButton" text="Next" onAction="#onNextRequest"/>
+                    <Button text="Approve" onAction="#onApproveRequest"/>
+                    <Button text="Reject" onAction="#onRejectRequest"/>
+                </HBox>
+            </VBox>
+        </SplitPane>
+    </center>
+</BorderPane>

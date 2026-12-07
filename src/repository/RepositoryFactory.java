@@ -1,6 +1,7 @@
 package repository;
 
 import domain.Prietenie;
+import domain.CererePrietenie;
 import domain.Tuple;
 import domain.Utilizator;
 import domain.Validator;
@@ -25,6 +26,7 @@ public class RepositoryFactory {
     private final RepositoryType repositoryType;
     private final Map<RepositoryType, Function<Validator<Utilizator>, Repository<Long, Utilizator>>> userRepositories;
     private final Map<RepositoryType, Function<Validator<Prietenie>, Repository<Tuple<Long, Long>, Prietenie>>> friendshipRepositories;
+    private final Map<RepositoryType, Function<Validator<CererePrietenie>, Repository<Long, CererePrietenie>>> requestRepositories;
 
     /**
      * Loads {@code config.properties} from the application classpath.
@@ -67,6 +69,17 @@ public class RepositoryFactory {
                         requiredProperty("db.url"),
                         requiredProperty("db.user"),
                         requiredProperty("db.password")));
+
+        requestRepositories = new HashMap<>();
+        requestRepositories.put(RepositoryType.MEMORY,
+                validator -> new InMemoryRepository<>(validator, CererePrietenie::getId,
+                        entity -> entity.setId(System.nanoTime())));
+        requestRepositories.put(RepositoryType.DATABASE,
+                validator -> new CererePrietenieDbRepository(
+                        validator,
+                        requiredProperty("db.url"),
+                        requiredProperty("db.user"),
+                        requiredProperty("db.password")));
     }
 
     /**
@@ -102,6 +115,26 @@ public class RepositoryFactory {
             return new PrietenieFileRepository(validator, requiredProperty("prietenie.file"), users);
         }
         Function<Validator<Prietenie>, Repository<Tuple<Long, Long>, Prietenie>> factory = friendshipRepositories.get(repositoryType);
+        if (factory == null) {
+            throw new RepositoryException("Unknown repository type: " + repositoryType);
+        }
+        return factory.apply(validator);
+    }
+
+    /**
+     * Creates the configured friendship-request repository.
+     *
+     * @param validator the validator applied to friendship requests
+     * @return the configured repository
+     */
+    public Repository<Long, CererePrietenie> createCererePrietenieRepository(
+            Validator<CererePrietenie> validator) {
+        if (validator == null) throw new IllegalArgumentException("The validator cannot be null!");
+        if (repositoryType == RepositoryType.FILE) {
+            throw new RepositoryException("Friendship requests are not supported with FILE repositories.");
+        }
+        Function<Validator<CererePrietenie>, Repository<Long, CererePrietenie>> factory =
+                requestRepositories.get(repositoryType);
         if (factory == null) {
             throw new RepositoryException("Unknown repository type: " + repositoryType);
         }

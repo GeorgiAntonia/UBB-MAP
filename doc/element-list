@@ -1,7 +1,11 @@
-unnamed package
+module:lab.socialnetwork
+app
+controller
 domain
 exceptions
 repository
 service
 ui
+util
+util.observer
 util.paging

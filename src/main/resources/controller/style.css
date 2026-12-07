@@ -1,0 +1,106 @@
+.root {
+    -fx-font-family: "Segoe UI";
+}
+.toolbar, .form {
+    -fx-padding: 10;
+}
+.section-title {
+    -fx-font-size: 16;
+    -fx-font-weight: bold;
+}
+.button.primary {
+    -fx-background-color: #2f67d8;
+    -fx-text-fill: white;
+}
+
+.dark-theme {
+    -fx-background-color: #171a21;
+    -fx-control-inner-background: #242a34;
+    -fx-text-fill: #e6eaf0;
+}
+
+.dark-theme .toolbar,
+.dark-theme .form {
+    -fx-background-color: #1d222b;
+}
+
+.dark-theme .label {
+    -fx-text-fill: #e6eaf0;
+}
+
+.dark-theme .section-title {
+    -fx-text-fill: #ffffff;
+}
+
+.dark-theme .button {
+    -fx-background-color: #343c49;
+    -fx-text-fill: #f3f5f8;
+    -fx-background-radius: 5;
+    -fx-border-color: #4a5565;
+    -fx-border-radius: 5;
+}
+
+.dark-theme .button:hover {
+    -fx-background-color: #424d5d;
+}
+
+.dark-theme .button:disabled {
+    -fx-opacity: 0.55;
+}
+
+.dark-theme .button.primary {
+    -fx-background-color: #356bd6;
+    -fx-border-color: #356bd6;
+}
+
+.dark-theme .text-field {
+    -fx-background-color: #242a34;
+    -fx-text-fill: #f3f5f8;
+    -fx-prompt-text-fill: #929baa;
+    -fx-border-color: #4a5565;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.dark-theme .table-view {
+    -fx-background-color: #1d222b;
+    -fx-control-inner-background: #242a34;
+    -fx-table-cell-border-color: #343c49;
+    -fx-border-color: #343c49;
+}
+
+.dark-theme .table-view .column-header-background,
+.dark-theme .table-view .column-header,
+.dark-theme .table-view .filler {
+    -fx-background-color: #2c333f;
+}
+
+.dark-theme .table-view .column-header .label {
+    -fx-text-fill: #e6eaf0;
+}
+
+.dark-theme .table-row-cell {
+    -fx-background-color: #242a34;
+    -fx-text-fill: #e6eaf0;
+}
+
+.dark-theme .table-row-cell:odd {
+    -fx-background-color: #202630;
+}
+
+.dark-theme .table-row-cell:selected {
+    -fx-background-color: #315a9b;
+}
+
+.dark-theme .table-row-cell .text {
+    -fx-fill: #e6eaf0;
+}
+
+.dark-theme .split-pane,
+.dark-theme .split-pane > .split-pane-divider {
+    -fx-background-color: #171a21;
+}
+
+.dark-theme .separator *.line {
+    -fx-border-color: #3a424f;
+}

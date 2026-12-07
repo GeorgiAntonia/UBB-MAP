@@ -10,6 +10,8 @@ import repository.PagingRepository;
 import repository.PrietenieDbRepository;
 import util.paging.Page;
 import util.paging.Pageable;
+import util.observer.EntityChangeEvent;
+import util.observer.Observable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -18,7 +20,7 @@ import java.util.stream.StreamSupport;
 /**
  * Provides operations for managing users in the social network.
  */
-public class UtilizatorService {
+public class UtilizatorService extends Observable<EntityChangeEvent<Utilizator>> {
     private final Repository<Long, Utilizator> utilizatorRepository;
     private final PrietenieService prietenieService;
 
@@ -59,6 +61,7 @@ public class UtilizatorService {
         if (utilizatorRepository.save(utilizator) != null) {
             throw new ServiceException("Utilizatorul exista deja!");
         }
+        notifyObservers(new EntityChangeEvent<>(EntityChangeEvent.Type.ADD, utilizator));
     }
 
     /**
@@ -98,7 +101,38 @@ public class UtilizatorService {
             return null;
         }
         prietenieService.delPrieteniiUtilizator(id);
-        return utilizatorRepository.delete(id);
+        Utilizator deleted = utilizatorRepository.delete(id);
+        if (deleted != null) {
+            notifyObservers(new EntityChangeEvent<>(EntityChangeEvent.Type.DELETE, deleted));
+        }
+        return deleted;
+    }
+
+    /**
+     * Updates an existing user.
+     *
+     * @param utilizator the user containing its existing database ID and updated names
+     * @throws IllegalArgumentException if {@code utilizator} is null or has no ID
+     * @throws ValidationException if the new names are invalid
+     * @throws RepositoryException if persistence fails
+     */
+    public void updateUtilizator(Utilizator utilizator) {
+        if (utilizator == null) throw new IllegalArgumentException("The user cannot be null!");
+        if (utilizator.getId() == null) {
+            throw new IllegalArgumentException("The user ID cannot be null!");
+        }
+        Utilizator existing = utilizatorRepository.findOne(utilizator.getId());
+        if (existing == null) {
+            throw new ServiceException("The user does not exist!");
+        }
+        Utilizator duplicate = findByName(new Tuple<>(utilizator.getNume(), utilizator.getPrenume()));
+        if (duplicate != null && !duplicate.getId().equals(utilizator.getId())) {
+            throw new ServiceException("Utilizatorul exista deja!");
+        }
+        if (utilizatorRepository.update(utilizator) != null) {
+            throw new RepositoryException("Could not update user " + utilizator.getId());
+        }
+        notifyObservers(new EntityChangeEvent<>(EntityChangeEvent.Type.UPDATE, utilizator));
     }
 
     /**

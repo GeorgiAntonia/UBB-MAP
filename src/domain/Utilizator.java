@@ -83,6 +83,12 @@ public class Utilizator extends Entity<Long> {
         this.prieteni.remove(prieten);
     }
 
+    /**
+     * Compares this user with another user by database identifier.
+     *
+     * @param o the object to compare
+     * @return {@code true} if both users have the same identifier
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -94,6 +100,11 @@ public class Utilizator extends Entity<Long> {
         return Objects.equals(getId(), that.getId());
     }
 
+    /**
+     * Computes a hash code from this user's database identifier.
+     *
+     * @return the identifier-based hash code
+     */
     @Override
     public int hashCode() {
         return getId() == null ? System.identityHashCode(this) : Objects.hash(getId());

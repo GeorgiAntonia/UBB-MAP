@@ -22,6 +22,11 @@ public class UtilizatorFileRepository extends AbstractFileRepository<Long, Utili
         loadData();
     }
 
+    /**
+     * Assigns the next file-based ID to a user with no ID.
+     *
+     * @param entity the user to update
+     */
     @Override
     protected void assignIdIfMissing(Utilizator entity) {
         if (entity.getId() == null) {

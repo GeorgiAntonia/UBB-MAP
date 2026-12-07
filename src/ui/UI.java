@@ -29,6 +29,14 @@ public class UI {
         this(utilizatorService, prietenieService, 5);
     }
 
+    /**
+     * Creates a console UI with a configured page size.
+     *
+     * @param utilizatorService the service used to perform user operations
+     * @param prietenieService the service used to perform friendship operations
+     * @param pageSize the number of elements displayed per page
+     * @throws IllegalArgumentException if a service is {@code null} or the page size is not positive
+     */
     public UI(UtilizatorService utilizatorService, PrietenieService prietenieService, int pageSize) {
         if (utilizatorService == null || prietenieService == null) {
             throw new IllegalArgumentException("The services cannot be null!");

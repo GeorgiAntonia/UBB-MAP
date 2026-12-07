@@ -26,6 +26,12 @@ public class InMemoryRepository<ID, E> implements Repository<ID, E> {
      *
      * @param validator the validator used
      */
+    /**
+     * Creates an empty repository using the supplied validator and key extractor.
+     *
+     * @param validator the validator used
+     * @param keyExtractor extracts the repository key
+     */
     public InMemoryRepository(Validator<E> validator, Function<E, ID> keyExtractor) {
         this(validator, keyExtractor, null);
     }
@@ -129,6 +135,11 @@ public class InMemoryRepository<ID, E> implements Repository<ID, E> {
         return entity;
     }
 
+    /**
+     * Assigns an ID when an entity has no key and an ID assigner is configured.
+     *
+     * @param entity the entity to update
+     */
     protected void assignIdIfMissing(E entity) {
         if (idAssigner != null && keyExtractor.apply(entity) == null) {
             idAssigner.accept(entity);
