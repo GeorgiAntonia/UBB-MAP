@@ -1,1 +1,0 @@
-moduleSearchIndex = [{"l":"lab.socialnetwork"}];updateSearchResults();
