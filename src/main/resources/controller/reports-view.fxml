@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ReportsController"
+            stylesheets="@style.css"
+            styleClass="dark-theme"
+            prefWidth="900" prefHeight="600">
+    <top>
+        <VBox spacing="6" styleClass="toolbar">
+            <Label fx:id="currentUserLabel" styleClass="section-title"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="History">
+                <VBox spacing="8" styleClass="form">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="From"/>
+                        <DatePicker fx:id="fromPicker"/>
+                        <Label text="To"/>
+                        <DatePicker fx:id="toPicker"/>
+                    </HBox>
+                    <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No activity in this period"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="historyDateColumn" text="Date" prefWidth="150"/>
+                            <TableColumn fx:id="historyTypeColumn" text="Type" prefWidth="140"/>
+                            <TableColumn fx:id="historyUserColumn" text="Other user" prefWidth="220"/>
+                            <TableColumn fx:id="historyStatusColumn" text="Status" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+            <Tab text="Top users">
+                <VBox spacing="8" styleClass="form">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Top"/>
+                        <Spinner fx:id="topSpinner" prefWidth="90"/>
+                    </HBox>
+                    <TableView fx:id="topTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="topUserColumn" text="User" prefWidth="300"/>
+                            <TableColumn fx:id="topCountColumn" text="Friends" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+            <Tab text="Suggestions">
+                <VBox spacing="8" styleClass="form">
+                    <TableView fx:id="suggestionTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No friendship suggestions"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="suggestionUserColumn" text="Suggested user" prefWidth="300"/>
+                            <TableColumn fx:id="suggestionCountColumn" text="Common friends" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+            <Tab text="Statistics">
+                <GridPane hgap="12" styleClass="form">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints percentHeight="100" vgrow="ALWAYS"/>
+                    </rowConstraints>
+                    <PieChart fx:id="requestStatusChart" title="Requests by status"
+                              animated="false" startAngle="90"
+                              GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <BarChart fx:id="friendshipMonthChart" title="New friendships by month"
+                              animated="false" legendVisible="false"
+                              GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <xAxis><CategoryAxis label="Month"/></xAxis>
+                        <yAxis><NumberAxis label="Friendships" minorTickVisible="false"/></yAxis>
+                    </BarChart>
+                </GridPane>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

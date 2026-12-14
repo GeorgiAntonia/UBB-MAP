@@ -1,0 +1,12 @@
+module:lab.socialnetwork
+app
+controller
+domain
+dto.report
+exceptions
+repository
+service
+ui
+util
+util.observer
+util.paging

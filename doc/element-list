@@ -2,6 +2,7 @@ module:lab.socialnetwork
 app
 controller
 domain
+dto.report
 exceptions
 repository
 service

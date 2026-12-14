@@ -14,4 +14,5 @@ module lab.socialnetwork {
     exports util.paging;
     exports util.observer;
     exports exceptions;
+    exports dto.report;
 }

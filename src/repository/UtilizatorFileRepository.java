@@ -58,7 +58,7 @@ public class UtilizatorFileRepository extends AbstractFileRepository<Long, Utili
         if (parts.length != 2) {
             throw new IllegalArgumentException("A user must have exactly 2 fields.");
         }
-        return new Utilizator(parts[1], parts[0]); // nume, prenume
+        return new Utilizator(parts[1], parts[0]);
     }
 
     /**

@@ -1,127 +1,136 @@
 package domain;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-/** Represents a user in the social network and maintains the user's friends. */
+
+/**
+ * Represents a social-network user.
+ */
 public class Utilizator extends Entity<Long> {
-    private String nume;
     private String prenume;
-    private List<Utilizator> prieteni;
+    private String nume;
+    private LocalDate birthday;
+    private final List<Utilizator> friends = new ArrayList<>();
+
     /**
-     * Creates a user with no friends.
+     * Creates a user without a birthday.
      *
-     * @param nume the user's nume
-     * @param prenume the user's prenume
+     * @param nume the last name
+     * @param prenume the first name
      */
     public Utilizator(String nume, String prenume) {
+        this(nume, prenume, null);
+    }
+
+    /**
+     * Creates a user with an optional birthday.
+     *
+     * @param nume the last name
+     * @param prenume the first name
+     * @param birthday the birth date, or {@code null}
+     */
+    public Utilizator(String nume, String prenume, LocalDate birthday) {
         this.nume = nume;
         this.prenume = prenume;
-        this.prieteni = new ArrayList<>();
+        this.birthday = birthday;
     }
 
-    /**
-     * Returns the user's nume.
-     *
-     * @return the nume
-     */
-    public String getNume() {
-        return nume;
-    }
-
-    /**
-     * Sets the user's nume.
-     *
-     * @param nume the new nume
-     */
-    public void setNume(String nume) {
-        this.nume = nume;
-    }
-
-    /**
-     * Returns the user's prenume.
-     *
-     * @return the prenume
-     */
+    /** @return the first name */
     public String getPrenume() {
         return prenume;
     }
 
     /**
-     * Sets the user's prenume.
+     * Sets the first name.
      *
-     * @param prenume the new prenume
+     * @param prenume the new first name
      */
     public void setPrenume(String prenume) {
         this.prenume = prenume;
     }
 
+    /** @return the last name */
+    public String getNume() {
+        return nume;
+    }
+
     /**
-     * Returns the list of this user's friends.
+     * Sets the last name.
      *
-     * @return the friend list
+     * @param nume the new last name
      */
+    public void setNume(String nume) {
+        this.nume = nume;
+    }
+
+    /** @return the birth date, or {@code null} if not specified */
+    public LocalDate getBirthday() {
+        return birthday;
+    }
+
+    /**
+     * Sets the birth date.
+     *
+     * @param birthday the new birth date, or {@code null}
+     */
+    public void setBirthday(LocalDate birthday) {
+        this.birthday = birthday;
+    }
+
+    /** @return the mutable friend list */
+    public List<Utilizator> getFriends() {
+        return friends;
+    }
+
+    /** @return the mutable friend list */
     public List<Utilizator> getPrieteni() {
-        return prieteni;
+        return friends;
     }
 
     /**
-     * Adds a user to this user's friend list.
+     * Adds a friend if the friend is not {@code null} and is not already present.
      *
-     * @param prieten the user to add
+     * @param friend the friend to add
      */
-    public void addPrieten(Utilizator prieten) {
-        this.prieteni.add(prieten);
-    }
-
-    /**
-     * Removes the matching user from this user's friend list.
-     *
-     * @param prieten the user to remove
-     */
-    public void delPrieten(Utilizator prieten) {
-        this.prieteni.remove(prieten);
-    }
-
-    /**
-     * Compares this user with another user by database identifier.
-     *
-     * @param o the object to compare
-     * @return {@code true} if both users have the same identifier
-     */
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Utilizator)) return false;
-        Utilizator that = (Utilizator) o;
-        if (getId() == null || that.getId() == null) {
-            return false;
+    public void addPrieten(Utilizator friend) {
+        if (friend != null && !friends.contains(friend)) {
+            friends.add(friend);
         }
-        return Objects.equals(getId(), that.getId());
     }
 
     /**
-     * Computes a hash code from this user's database identifier.
+     * Removes a friend from the in-memory friend list.
      *
-     * @return the identifier-based hash code
+     * @param friend the friend to remove
      */
-    @Override
-    public int hashCode() {
-        return getId() == null ? System.identityHashCode(this) : Objects.hash(getId());
+    public void delPrieten(Utilizator friend) {
+        friends.remove(friend);
     }
 
-    /**
-     * Returns a readable representation of this user.
-     *
-     * @return the user details as a string
-     */
     @Override
     public String toString() {
         return "Utilizator{" +
                 "id=" + getId() +
-                ", " +
-                "nume='" + nume + '\'' +
                 ", prenume='" + prenume + '\'' +
+                ", nume='" + nume + '\'' +
+                ", birthday=" + birthday +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Utilizator that)) return false;
+        return Objects.equals(getId(), that.getId())
+                && Objects.equals(prenume, that.prenume)
+                && Objects.equals(nume, that.nume)
+                && Objects.equals(birthday, that.birthday);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), prenume, nume, birthday);
     }
 }

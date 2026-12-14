@@ -16,6 +16,7 @@ import repository.RepositoryFactory;
 import service.CererePrietenieService;
 import service.PrietenieService;
 import service.UtilizatorService;
+import service.ReportService;
 
 /** JavaFX entry point for the social-network application. */
 public class StartApplication extends Application {
@@ -72,6 +73,8 @@ public class StartApplication extends Application {
                 factory.createCererePrietenieRepository(requestValidator);
         CererePrietenieService requestService =
                 new CererePrietenieService(users, requests, friendshipService);
+        ReportService reportService =
+                new ReportService(users, friendships, requests);
 
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/controller/social-network-view.fxml"));
@@ -79,7 +82,7 @@ public class StartApplication extends Application {
         stage.setTitle("Social Network");
         controller.SocialNetworkController controller = loader.getController();
         controller.setServices(userService, friendshipService, requestService,
-                factory.getPageSize());
+                reportService, factory.getPageSize());
         stage.show();
     }
 }

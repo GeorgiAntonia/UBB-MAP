@@ -3,17 +3,20 @@ package repository;
 import domain.Utilizator;
 import domain.Validator;
 import exceptions.RepositoryException;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import util.paging.Page;
-import util.paging.Pageable;
 
 /** Repository for persisting users in the PostgreSQL database. */
 public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator> {
@@ -48,7 +51,7 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
     @Override
     public Utilizator findOne(Long id) {
         requireId(id);
-        String sql = "SELECT id, first_name, last_name FROM users WHERE id = ?";
+        String sql = "SELECT id, first_name, last_name, birthday FROM users WHERE id = ?";
         try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, id);
@@ -68,7 +71,7 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
      */
     @Override
     public Iterable<Utilizator> findAll() {
-        String sql = "SELECT id, first_name, last_name FROM users ORDER BY id";
+        String sql = "SELECT id, first_name, last_name, birthday FROM users ORDER BY id";
         try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -96,7 +99,7 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
             throw new IllegalArgumentException("The pageable cannot be null!");
         }
         String countSql = "SELECT COUNT(*) AS total FROM users";
-        String pageSql = "SELECT id, first_name, last_name FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String pageSql = "SELECT id, first_name, last_name, birthday FROM users ORDER BY id LIMIT ? OFFSET ?";
         try (Connection connection = openConnection()) {
             long total;
             try (PreparedStatement countStatement = connection.prepareStatement(countSql);
@@ -136,8 +139,8 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
         }
         validator.validate(entity);
 
-        String findSql = "SELECT id, first_name, last_name FROM users WHERE first_name = ? AND last_name = ?";
-        String insertSql = "INSERT INTO users (first_name, last_name) VALUES (?, ?)";
+        String findSql = "SELECT id, first_name, last_name, birthday FROM users WHERE first_name = ? AND last_name = ?";
+        String insertSql = "INSERT INTO users (first_name, last_name, birthday) VALUES (?, ?, ?)";
         try (Connection connection = openConnection();
              PreparedStatement find = connection.prepareStatement(findSql)) {
             find.setString(1, entity.getPrenume());
@@ -150,6 +153,11 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
             try (PreparedStatement insert = connection.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
                 insert.setString(1, entity.getPrenume());
                 insert.setString(2, entity.getNume());
+                if (entity.getBirthday() != null) {
+                    insert.setDate(3, Date.valueOf(entity.getBirthday()));
+                } else {
+                    insert.setNull(3, Types.DATE);
+                }
                 if (insert.executeUpdate() != 1) {
                     throw new SQLException("Inserting a user did not affect exactly one row.");
                 }
@@ -206,12 +214,17 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
             throw new IllegalArgumentException("The entity and its ID cannot be null!");
         }
         validator.validate(entity);
-        String sql = "UPDATE users SET first_name = ?, last_name = ? WHERE id = ?";
+        String sql = "UPDATE users SET first_name = ?, last_name = ?, birthday = ? WHERE id = ?";
         try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, entity.getPrenume());
             statement.setString(2, entity.getNume());
-            statement.setLong(3, entity.getId());
+            if (entity.getBirthday() != null) {
+                statement.setDate(3, Date.valueOf(entity.getBirthday()));
+            } else {
+                statement.setNull(3, Types.DATE);
+            }
+            statement.setLong(4, entity.getId());
             return statement.executeUpdate() == 1 ? null : entity;
         } catch (SQLException e) {
             throw new RepositoryException("Could not update user " + entity.getId(), e);
@@ -219,7 +232,13 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
     }
 
     private Utilizator readUser(ResultSet result) throws SQLException {
-        Utilizator userEntity = new Utilizator(result.getString("last_name"), result.getString("first_name"));
+        Date sqlBirthday = result.getDate("birthday");
+        LocalDate birthday = sqlBirthday != null ? sqlBirthday.toLocalDate() : null;
+        Utilizator userEntity = new Utilizator(
+                result.getString("last_name"),
+                result.getString("first_name"),
+                birthday
+        );
         userEntity.setId(result.getLong("id"));
         return userEntity;
     }
@@ -233,5 +252,4 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
             throw new IllegalArgumentException("The ID cannot be null!");
         }
     }
-
 }

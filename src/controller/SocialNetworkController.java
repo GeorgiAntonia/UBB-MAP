@@ -6,6 +6,7 @@ import domain.Utilizator;
 import exceptions.RepositoryException;
 import exceptions.ServiceException;
 import exceptions.ValidationException;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -18,20 +19,28 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import service.CererePrietenieService;
 import service.PrietenieService;
+import service.ReportService;
 import service.UtilizatorService;
 import util.MessageAlert;
-import util.paging.Page;
-import util.paging.Pageable;
 import util.observer.EntityChangeEvent;
 import util.observer.Observer;
+import util.paging.Page;
+import util.paging.Pageable;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /** Main JavaFX controller for users, friends and friendship requests. */
 public class SocialNetworkController
         implements Observer<EntityChangeEvent<?>> {
+    private static final DateTimeFormatter BIRTHDAY_FORMAT =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
     @FXML private TableView<Utilizator> userTable;
     @FXML private TableColumn<Utilizator, Long> userIdColumn;
     @FXML private TableColumn<Utilizator, String> lastNameColumn;
     @FXML private TableColumn<Utilizator, String> firstNameColumn;
+    @FXML private TableColumn<Utilizator, String> birthdayColumn;
     @FXML private Label userPageLabel;
     @FXML private Button prevUserButton;
     @FXML private Button nextUserButton;
@@ -59,6 +68,7 @@ public class SocialNetworkController
     private UtilizatorService userService;
     private PrietenieService friendshipService;
     private CererePrietenieService requestService;
+    private ReportService reportService;
     private int pageSize = 5;
     private int userPage;
     private int friendPage;
@@ -72,6 +82,12 @@ public class SocialNetworkController
         userIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("nume"));
         firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("prenume"));
+        birthdayColumn.setCellValueFactory(cell -> {
+            LocalDate birthday = cell.getValue().getBirthday();
+            return new SimpleStringProperty(
+                    birthday != null ? birthday.format(BIRTHDAY_FORMAT) : "");
+        });
+
         friendIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         friendLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("nume"));
         friendFirstNameColumn.setCellValueFactory(new PropertyValueFactory<>("prenume"));
@@ -103,15 +119,18 @@ public class SocialNetworkController
      * @param userService the service used for user operations
      * @param friendshipService the service used for friendship operations
      * @param requestService the service used for friendship requests
+     * @param reportService the service used for reports
      * @param pageSize the number of rows displayed on each page
      */
     public void setServices(UtilizatorService userService,
                             PrietenieService friendshipService,
                             CererePrietenieService requestService,
+                            ReportService reportService,
                             int pageSize) {
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
 
         userService.addObserver(this::updateUsers);
@@ -259,6 +278,36 @@ public class SocialNetworkController
     @FXML private void onNextUser() {
         userPage++;
         loadUsers();
+    }
+
+    /** Opens the reports window for the current application data. */
+    @FXML
+    private void onOpenReports() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/controller/reports-view.fxml"));
+            Parent root = loader.load();
+            root.getStyleClass().add("dark-theme");
+            Stage dialog = new Stage();
+            dialog.setTitle("Social Network Reports");
+            dialog.initOwner((Stage) userTable.getScene().getWindow());
+            dialog.initModality(Modality.WINDOW_MODAL);
+            dialog.setScene(new Scene(root));
+            ReportsController controller = loader.getController();
+            Utilizator currentUser =
+                    userTable.getSelectionModel().getSelectedItem();
+            if (currentUser == null) {
+                MessageAlert.showError((Stage) userTable.getScene().getWindow(),
+                        "Select the current user first.");
+                return;
+            }
+            controller.setServices(reportService, userService, friendshipService,
+                    requestService, currentUser);
+            dialog.show();
+        } catch (java.io.IOException e) {
+            MessageAlert.showError((Stage) userTable.getScene().getWindow(),
+                    "Could not open reports: " + e.getMessage());
+        }
     }
 
     @FXML private void onAddUser() { openUserForm(null); }

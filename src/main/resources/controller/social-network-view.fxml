@@ -13,6 +13,7 @@ styleClass="dark-theme">
             <Button text="Add" onAction="#onAddUser"/>
             <Button fx:id="editUserButton" text="Edit" onAction="#onEditUser"/>
             <Button fx:id="deleteUserButton" text="Delete" onAction="#onDeleteUser"/>
+            <Button text="Reports" onAction="#onOpenReports"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="prevUserButton" text="Previous" onAction="#onPrevUser"/>
             <Label fx:id="userPageLabel" text="Page 0 of 0"/>
@@ -25,9 +26,10 @@ styleClass="dark-theme">
                 <Label text="Users" styleClass="section-title"/>
                 <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="userIdColumn" text="ID" prefWidth="80"/>
-                        <TableColumn fx:id="lastNameColumn" text="Last name" prefWidth="180"/>
-                        <TableColumn fx:id="firstNameColumn" text="First name" prefWidth="180"/>
+                        <TableColumn fx:id="userIdColumn" text="ID" prefWidth="55"/>
+                        <TableColumn fx:id="lastNameColumn" text="Last name" prefWidth="115"/>
+                        <TableColumn fx:id="firstNameColumn" text="First name" prefWidth="115"/>
+                        <TableColumn fx:id="birthdayColumn" text="Birthday" prefWidth="100"/>
                     </columns>
                 </TableView>
             </VBox>
